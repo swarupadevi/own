@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Icons: defined once here, reused anywhere with <use href="#icon-name"> -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
+    <symbol id="icon-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5M22 9v6"/></symbol>
+    <symbol id="icon-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M12 3L2 20h20zM12 10v4M12 17h.01"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+    <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  </svg>
+
+  <!-- Top bar (only visible on small screens) -->
+  <header class="topbar">
+    <button type="button" id="menu-button" class="icon-button" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+      <svg class="icon"><use href="#icon-menu"/></svg>
+    </button>
+    <span>Student Task Manager</span>
+  </header>
+
+  <!-- Dark layer behind the open mobile menu -->
+  <div id="overlay" class="overlay"></div>
+
+  <!-- Sidebar navigation -->
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <svg class="icon"><use href="#icon-cap"/></svg>
+      <span>Student<br>Task Manager</span>
+    </div>
+    <nav aria-label="Main">
+      <a href="#dashboard" class="nav-link" data-view="dashboard"><svg class="icon"><use href="#icon-home"/></svg> Dashboard</a>
+      <a href="#add" class="nav-link" data-view="add"><svg class="icon"><use href="#icon-plus"/></svg> Add Task</a>
+      <a href="#tasks" class="nav-link" data-view="tasks"><svg class="icon"><use href="#icon-list"/></svg> My Tasks <span id="nav-count" class="nav-count">0</span></a>
+    </nav>
+    <p class="sidebar-note">Your tasks are saved in this browser.</p>
+  </aside>
+
+  <main class="main">
+    <!-- ========== DASHBOARD ========== -->
+    <section id="view-dashboard" class="view">
+      <div class="welcome">
+        <div>
+          <p id="today-text" class="welcome-date"></p>
+          <h1 id="welcome-title">Welcome!</h1>
+          <p id="welcome-message">Let's get organized.</p>
+        </div>
+        <a href="#add" class="button button-light"><svg class="icon"><use href="#icon-plus"/></svg> New Task</a>
+      </div>
+
+      <div class="stats">
+        <article class="stat-card">
+          <span class="stat-icon blue"><svg class="icon"><use href="#icon-list"/></svg></span>
+          <div><strong id="stat-total">0</strong><span>Total tasks</span></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon green"><svg class="icon"><use href="#icon-check"/></svg></span>
+          <div><strong id="stat-completed">0</strong><span>Completed</span></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon amber"><svg class="icon"><use href="#icon-clock"/></svg></span>
+          <div><strong id="stat-pending">0</strong><span>Pending</span></div>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon red"><svg class="icon"><use href="#icon-alert"/></svg></span>
+          <div><strong id="stat-overdue">0</strong><span>Overdue</span></div>
+        </article>
+      </div>
+
+      <div class="panels">
+        <section class="panel">
+          <h2>Overall progress</h2>
+          <p class="progress-number" id="progress-percent">0%</p>
+          <div class="progress" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <p class="muted" id="progress-text">No tasks yet.</p>
+        </section>
+
+        <section class="panel">
+          <h2>Pending by priority</h2>
+          <div class="priority-row"><span class="badge high">High</span><div class="progress"><div id="bar-high" class="progress-fill high"></div></div><strong id="count-high">0</strong></div>
+          <div class="priority-row"><span class="badge medium">Medium</span><div class="progress"><div id="bar-medium" class="progress-fill medium"></div></div><strong id="count-medium">0</strong></div>
+          <div class="priority-row"><span class="badge low">Low</span><div class="progress"><div id="bar-low" class="progress-fill low"></div></div><strong id="count-low">0</strong></div>
+        </section>
+
+        <section class="panel">
+          <h2>Overdue tasks</h2>
+          <ul id="overdue-list" class="mini-list"></ul>
+        </section>
+
+        <section class="panel">
+          <h2>Coming up next</h2>
+          <ul id="upcoming-list" class="mini-list"></ul>
+        </section>
+      </div>
+    </section>
+
+    <!-- ========== ADD / EDIT TASK ========== -->
+    <section id="view-add" class="view" hidden>
+      <h1 id="form-heading">Add a new task</h1>
+      <p class="muted">Fields marked * are required.</p>
+
+      <form id="task-form" class="panel task-form" novalidate>
+        <label for="title">Task title *</label>
+        <input type="text" id="title" maxlength="100" placeholder="e.g. Finish lab report" required>
+
+        <label for="description">Description</label>
+        <textarea id="description" rows="4" maxlength="500" placeholder="Add any helpful details"></textarea>
+
+        <label for="subject">Subject name *</label>
+        <input type="text" id="subject" maxlength="60" placeholder="e.g. Physics" required>
+
+        <div class="form-row">
+          <div>
+            <label for="due-date">Due date *</label>
+            <input type="date" id="due-date" min="2000-01-01" max="2100-12-31" required>
+          </div>
+          <div>
+            <label for="priority">Priority *</label>
+            <select id="priority">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="form-error" class="form-error" role="alert"></p>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-button" class="button">Add Task</button>
+          <button type="button" id="cancel-button" class="button button-outline">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ========== MANAGE TASKS ========== -->
+    <section id="view-tasks" class="view" hidden>
+      <div class="page-header">
+        <h1>My tasks</h1>
+        <a href="#add" class="button"><svg class="icon"><use href="#icon-plus"/></svg> New Task</a>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <svg class="icon"><use href="#icon-search"/></svg>
+          <input type="search" id="search" placeholder="Search by title or subject" aria-label="Search by title or subject">
+        </div>
+        <div class="filters" role="group" aria-label="Filter tasks">
+          <button type="button" class="filter active" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter" data-filter="pending" aria-pressed="false">Pending</button>
+          <button type="button" class="filter" data-filter="completed" aria-pressed="false">Completed</button>
+          <button type="button" class="filter" data-filter="overdue" aria-pressed="false">Overdue</button>
+        </div>
+      </div>
+
+      <p id="result-count" class="muted" aria-live="polite"></p>
+      <ul id="task-list" class="task-list"></ul>
+      <div id="empty-state" class="panel empty-state" hidden></div>
+    </section>
+  </main>
+
+  <!-- Small pop-up message, e.g. "Task added" -->
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- Blueprint for one task card. script.js copies it for every task. -->
+  <template id="task-template">
+    <li class="task-card">
+      <input type="checkbox" class="task-check">
+      <div class="task-body">
+        <h3 class="task-title"></h3>
+        <p class="task-description"></p>
+        <div class="task-meta">
+          <span class="badge subject"></span>
+          <span class="badge priority"></span>
+          <span class="badge status"></span>
+          <span class="task-date"></span>
+        </div>
+      </div>
+      <div class="task-actions">
+        <button type="button" class="icon-button edit-button" title="Edit task"><svg class="icon"><use href="#icon-edit"/></svg></button>
+        <button type="button" class="icon-button delete-button" title="Delete task"><svg class="icon"><use href="#icon-trash"/></svg></button>
+      </div>
+    </li>
+  </template>
+
+  <noscript><p class="noscript">Please enable JavaScript to use Student Task Manager.</p></noscript>
+
+  <script src="script.js"></script>
+</body>
+</html>
